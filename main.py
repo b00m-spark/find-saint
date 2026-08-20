@@ -1,6 +1,8 @@
+import base64
+import json
+
 import openai
 import streamlit as st
-import json
 
 if "requests_today" not in st.session_state:
     st.session_state.requests_today = 0
@@ -20,6 +22,16 @@ def save_stats(data):
 
 client = openai.OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
 model = "gpt-4"
+
+
+def image_data_url(path):
+    with open(path, "rb") as f:
+        encoded = base64.b64encode(f.read()).decode("utf-8")
+    return f"data:image/png;base64,{encoded}"
+
+
+left_decor = image_data_url("friar1.png")
+right_decor = image_data_url("friar2.png")
 
 # Adjust font size for streamlit
 st.markdown(
@@ -44,7 +56,54 @@ st.markdown(
     div[data-testid="stMarkdownContainer"] p {
         font-size: 1.1rem !important;
     }
+
+    /* --- Floating decorative images --- */
+    .decor {
+        position: fixed;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.8;
+        filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.12));
+    }
+
+    .decor img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 18px;
+        object-fit: cover;
+    }
+
+    .decor-left {
+        left: 22px;
+        bottom: 18px;
+        width: 300px;
+    }
+
+    .decor-right {
+        right: 22px;
+        top: 72px;
+        width: 240px;
+    }
+
+    /* Keep the main app content above the decorations */
+    section.main > div {
+        position: relative;
+        z-index: 1;
+    }
     </style>
+    """,
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    f"""
+    <div class="decor decor-left">
+        <img src="{left_decor}" alt="Decor left" />
+    </div>
+    <div class="decor decor-right">
+        <img src="{right_decor}" alt="Decor right" />
+    </div>
     """,
     unsafe_allow_html=True
 )
@@ -121,6 +180,11 @@ def main():
     instructions = createInstruction(gender, career, chosen, challenges, devotion, popularity, additional)
 
     if st.button("Go!"):
+        if client is None:
+            st.warning("Preview mode: your OpenAI API key is not set yet, so the saint recommendation is disabled. Add your API key to enable the AI results.")
+            st.info("The frontend itself is working, and you can still preview the layout while the key is missing.")
+            st.stop()
+
         if st.session_state.requests_today >= SESSION_LIMIT:
             st.error("You’ve reached the daily limit for this session 🙏 Please try again later.")
             st.stop()
