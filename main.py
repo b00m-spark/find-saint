@@ -91,6 +91,11 @@ st.markdown(
         position: relative;
         z-index: 1;
     }
+    @media (max-width: 768px) {
+        .decor {
+            display: none !important;
+        }
+    }
     </style>
     """,
     unsafe_allow_html=True
