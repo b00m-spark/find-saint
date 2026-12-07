@@ -21,7 +21,7 @@ def save_stats(data):
         json.dump(data, f)
 
 client = openai.OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
-model = "gpt-4"
+model = "gpt-4o-mini"
 
 
 def image_data_url(path):
